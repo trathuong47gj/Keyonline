@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060503">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Key Muse">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACJElEQVR42u3cMQ6CQBCGUQtPYOm1vLJnoraxNNEgu/wz+5KvVmBfYgR2LtvzIX3s4hIIDsEhOASH4BAcgkNwCA7BIcEhOASH4BAcgkNwCA7BITgkOASH4BAcgkNwCA7BITgEhwSH4BAcgkNwCA7BITgEh+AQHBIcgkNwCA7BITgEh+AQHIJDgkNwCA7BITgEh+AQHLO6365fs65r4fjFBChr4dhtgpLOOA5kgUgfHINY8FEex2gZiJTEMY0FH8VwzJfBRw0cZ8lAJB3H6TL4CMURIgOOOBw5MviAg48iOIauHx+FcUxbNjj645gMEYvTcJyyVHw0xNHge+GosUJwNMHR9QDgyF0YOODgoymO/Bupi9zGhQOOABy7z5wGOOCAAw444IBjxh5XGuCAAw446oiBAw444PBvBQ44BAcccMCxOg5PZeGAAw5vgh36jRM+AY7QY4DD2+dw2LcChx1vcNgrC4dd9tk/Z3CsO58DDpN94DATDA7TBKNwLDdNcFtmDikctX3AkYhjW2D2ORwlfYScHRxxPnJODY4sIlEnBUeKD8O+CuMYSsSSd8BxOBGL3Q3HnGcxqo3j/z236o9DcAgOwSE4BIfgEByuguAQHIJDcAgOwSE4BIfgEBwSHIJDcAgOwSE4BIfgEByCQ4JDcAgOwSE4BIfgEByCQ3AIDldBcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIfgEByCQ3AIDsEhvXsBTRBWYyq8HZ0AAAAASUVORK5CYII=">
+<title>🔑 Quản lý Key Online (Google Sheet) — THƯƠNG MUSE</title>
+<!-- CHỈ dùng ở máy Admin. KHÔNG gửi file này cho khách. -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #060503; color: #f5efe6; font: 13px "Segoe UI", sans-serif; padding: 20px; }
+  .wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  h1 { margin: 0; color: #f6c453; font-size: 18px; }
+  .card { background: #0d0a06; border: 1px solid #2a2012; border-radius: 12px; padding: 14px 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 14px; color: #f6c453; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .f { display: flex; flex-direction: column; gap: 4px; }
+  .f.grow { flex: 1; min-width: 220px; }
+  label { color: #d6cbb8; font-size: 12px; }
+  input, select { background: #171209; border: 1.5px solid #4d3a1a; border-radius: 8px; padding: 8px 10px;
+    color: #fde68a; font: 600 16px Consolas, monospace; outline: none; }
+  input:focus, select:focus { border-color: #f59e0b; }
+  button { cursor: pointer; border-radius: 8px; border: 1px solid #3f3016; background: #171209; color: #e5dccb;
+    padding: 8px 12px; font: 600 12.5px "Segoe UI", sans-serif; }
+  button:hover { background: #261d0e; }
+  button.gold { background: #f6c453; color: #1a1204; border-color: #fbbf24; font-weight: 800; }
+  button.gold:hover { background: #fbbf24; }
+  button.sm { padding: 4px 8px; font-size: 11.5px; }
+  button.red { color: #fca5a5; border-color: #7f1d1d; }
+  button.green { color: #86efac; border-color: #14532d; }
+  .plans { display: flex; gap: 6px; flex-wrap: wrap; }
+  .plan.active { background: #f6c453; color: #1a1204; border-color: #fbbf24; }
+  #out { background: #171209; border: 1px dashed #4d3a1a; border-radius: 8px; padding: 10px; font: 700 14px Consolas, monospace;
+    color: #fde68a; white-space: pre; min-height: 44px; max-height: 220px; overflow: auto; }
+  .msg { font-size: 12.5px; min-height: 18px; }
+  .msg.ok { color: #86efac; } .msg.err { color: #fca5a5; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; color: #b8a98e; font-weight: 700; padding: 8px 6px; border-bottom: 1px solid #2a2012; position: sticky; top: 0; background: #0d0a06; }
+  td { padding: 6px; border-bottom: 1px solid #1c160c; vertical-align: middle; }
+  td.mono { font-family: Consolas, monospace; }
+  .tbl { max-height: 60vh; overflow: auto; }
+  .badge { padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11px; }
+  .b-active { background: #052e16; color: #86efac; } .b-blocked { background: #450a0a; color: #fca5a5; }
+  .b-free { background: #1e293b; color: #93c5fd; } .b-exp { background: #431407; color: #fdba74; }
+  .stats span { margin-right: 14px; }
+  .acts { white-space: nowrap; }
+  body { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  @media (max-width: 600px) {
+    .row { gap: 8px; }
+    .f.grow, .f { min-width: 0; width: 100%; }
+    .f input, .f select, .row > input, .row > select { width: 100% !important; }
+    .row > button, .row > .f > button { width: 100%; padding: 12px; }
+    .plans button { flex: 1 1 30%; }
+    .col-hide { display: none; }
+    button.sm { padding: 6px 8px; }
+    .tbl { max-height: 65vh; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔑 Quản lý Key Online — THƯƠNG MUSE (Google Sheet)</h1>
+
+  <div class="card">
+    <h2>⚙ Kết nối</h2>
+    <div class="row">
+      <div class="f grow"><label>URL Web App (…/exec)</label><input id="url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+      <div class="f"><label>Mật khẩu Admin (ADMIN_PASS)</label><input id="pass" type="password" style="width:220px"></div>
+      <button class="gold" id="btnConnect">🔌 Kết nối &amp; Tải danh sách</button>
+      <button id="btnTest" title="Mở URL trong tab mới để xem Google trả về gì">🧪 Kiểm tra URL</button>
+    </div>
+    <div class="msg" id="connMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>✨ Tạo Key mới</h2>
+    <div class="row" style="margin-bottom:10px">
+      <div class="f"><label>Gói thời hạn</label>
+        <div class="plans" id="plans">
+          <button class="plan" data-p="1M">1 tháng</button>
+          <button class="plan" data-p="2M">2 tháng</button>
+          <button class="plan" data-p="3M">3 tháng</button>
+          <button class="plan" data-p="6M">6 tháng</button>
+          <button class="plan" data-p="1Y">1 năm</button>
+          <button class="plan active" data-p="PERM">♾ Vĩnh viễn</button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="f"><label>Số lượng</label><input id="count" type="number" value="1" min="1" max="200" style="width:90px"></div>
+      <div class="f"><label>Hoặc hạn cụ thể (dd/mm/yyyy)</label><input id="expiry" placeholder="để trống = theo gói" style="width:170px"></div>
+      <div class="f"><label>Mã máy khách (tuỳ chọn)</label><input id="mid" placeholder="XXXX-XXXX-XXXX-XXXX" style="width:200px"></div>
+      <div class="f grow"><label>Ghi chú (tên khách, SĐT…)</label><input id="note"></div>
+      <button class="gold" id="btnCreate">🔑 Tạo Key</button>
+    </div>
+    <div style="margin-top:10px; display:flex; gap:8px; align-items:center">
+      <div id="out" style="flex:1"></div>
+      <button id="btnCopy">📋 Copy</button>
+    </div>
+    <div class="msg" id="createMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="display:flex;align-items:center;justify-content:space-between">
+      <span>📋 Danh sách Key</span>
+      <span id="onlineBadge" style="font-size:13px;font-weight:800;color:#052e16;background:#4ade80;border-radius:999px;padding:4px 12px">🟢 0 PC online</span>
+    </h2>
+    <div class="row" style="margin-bottom:10px">
+      <div class="f grow"><input id="q" placeholder="🔍 Tìm key, mã máy, ghi chú…"></div>
+      <select id="fStatus">
+        <option value="">Tất cả</option><option value="free">Chưa kích hoạt</option><option value="used">Đã kích hoạt</option>
+        <option value="BLOCKED">Đã khoá</option><option value="exp">Hết hạn</option>
+      </select>
+      <button id="btnReload">🔄 Tải lại</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Key</th><th>Mã máy</th><th>Hạn dùng</th><th>Trạng thái</th><th>Ghi chú</th><th class="col-hide">Kích hoạt</th><th class="col-hide">Check cuối</th><th>Thao tác</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let rows = [];
+  let plan = "PERM";
+
+  const DEFAULT_URL = "https://script.google.com/macros/s/AKfycby9JU1CWkikz6arZa90COtsHgMTwzrpAI0Zda2d975fEOBhv8pfdVkx_vwa4mNAucB0yQ/exec";
+  $("#url").value = DEFAULT_URL;
+  $("#pass").value = sessionStorage.getItem("tm_online_pass") || "";
+
+  function msg(id, text, ok) {
+    const el = $(id);
+    el.textContent = text;
+    el.className = "msg " + (ok ? "ok" : "err");
+  }
+
+  async function call(body) {
+    const url = $("#url").value.trim();
+    const pass = $("#pass").value;
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) throw new Error("URL Web App không đúng (phải kết thúc bằng /exec)");
+    if (!pass) throw new Error("Chưa nhập mật khẩu Admin");
+    localStorage.setItem("tm_online_url", url);
+    sessionStorage.setItem("tm_online_pass", pass);
+    // JSONP: tránh lỗi CORS / "Failed to fetch" khi mở file trực tiếp
+    const d = await new Promise((resolve, reject) => {
+      const cb = "tmcb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
+      const sc = document.createElement("script");
+      const timer = setTimeout(() => { cleanup(); reject(new Error("Hết thời gian chờ máy chủ Google")); }, 30000);
+      function cleanup() { clearTimeout(timer); delete window[cb]; sc.remove(); }
+      window[cb] = (data) => { cleanup(); resolve(data); };
+      sc.onerror = () => { cleanup(); reject(new Error("Không kết nối được Web App — Google đang yêu cầu đăng nhập. Bấm 🧪 Kiểm tra URL để xem. Cách sửa: Apps Script → Triển khai → Quản lý triển khai → ✏ → Người có quyền truy cập: Bất kỳ ai → Phiên bản mới → Triển khai.")); };
+      sc.src = url + "?cb=" + cb + "&data=" + encodeURIComponent(JSON.stringify({ ...body, pass }));
+      document.head.appendChild(sc);
+    });
+    if (!d.ok) throw new Error(d.error || "Lỗi không rõ");
+    return d;
+  }
+
+  function parseVN(s) {
+    const m = String(s).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    return m ? new Date(+m[3], +m[2] - 1, +m[1], 23, 59, 59) : null;
+  }
+  function isExpired(r) {
+    const d = parseVN(r.expiry);
+    return d && d < new Date();
+  }
+
+  // "dd/MM/yyyy HH:mm" -> Date
+  function parseDT(s) {
+    const m = String(s).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})[ T](\d{1,2}):(\d{2})/);
+    return m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]) : null;
+  }
+  const ONLINE_MS = 35 * 60 * 1000; // app check lại mỗi 30 phút -> coi là online nếu check trong 35 phút
+  function isOnline(r) {
+    const d = parseDT(r.lastCheck);
+    return d && Date.now() - d.getTime() <= ONLINE_MS;
+  }
+
+  function render() {
+    const q = $("#q").value.trim().toLowerCase();
+    const fs = $("#fStatus").value;
+    const list = rows.filter((r) => {
+      if (q && !(r.key + " " + r.mid + " " + r.note).toLowerCase().includes(q)) return false;
+      if (fs === "free") return !r.mid;
+      if (fs === "used") return !!r.mid;
+      if (fs === "BLOCKED") return r.status.toUpperCase() === "BLOCKED";
+      if (fs === "exp") return isExpired(r);
+      return true;
+    });
+    $("#stats").innerHTML = `<span>Tổng: <b>${rows.length}</b></span>
+      <span>Chưa kích hoạt: <b>${rows.filter((r) => !r.mid).length}</b></span>
+      <span>Đã kích hoạt: <b>${rows.filter((r) => r.mid).length}</b></span>
+      <span>Đã khoá: <b>${rows.filter((r) => r.status.toUpperCase() === "BLOCKED").length}</b></span>
+      <span>Hết hạn: <b>${rows.filter(isExpired).length}</b></span>`;
+    const onCount = rows.filter(isOnline).length;
+    $("#onlineBadge").textContent = `🟢 ${onCount} PC online`;
+    $("#tb").innerHTML = list
+      .map((r) => {
+        const blocked = r.status.toUpperCase() === "BLOCKED";
+        const on = isOnline(r) ? `<span title="Đang online" style="color:#22c55e">🟢 </span>` : "";
+        const badge = blocked
+          ? `<span class="badge b-blocked">⛔ Khoá</span>`
+          : isExpired(r)
+          ? `<span class="badge b-exp">⌛ Hết hạn</span>`
+          : r.mid
+          ? `<span class="badge b-active">✅ Đang dùng</span>`
+          : `<span class="badge b-free">🆕 Chưa dùng</span>`;
+        const k = esc(r.key);
+        return `<tr>
+          <td class="mono">${k}</td>
+          <td class="mono">${esc(r.mid) || "—"}</td>
+          <td>${esc(r.expiry) || "♾ Vĩnh viễn"}</td>
+          <td>${on}${badge}</td>
+          <td>${esc(r.note)}</td>
+          <td class="col-hide">${esc(r.activated)}</td>
+          <td class="col-hide">${esc(r.lastCheck)}</td>
+          <td class="acts">
+            <button class="sm" data-a="copy" data-k="${k}" title="Copy">📋</button>
+            ${blocked
+              ? `<button class="sm green" data-a="unblock" data-k="${k}">Mở khoá</button>`
+              : `<button class="sm red" data-a="block" data-k="${k}">Khoá</button>`}
+            <button class="sm" data-a="reset" data-k="${k}" title="Xoá mã máy để khách chuyển sang máy khác">Đổi máy</button>
+            <button class="sm" data-a="extend" data-k="${k}">+ Gia hạn</button>
+            <button class="sm" data-a="note" data-k="${k}">✏</button>
+            <button class="sm red" data-a="delete" data-k="${k}">🗑</button>
+          </td></tr>`;
+      })
+      .join("") || `<tr><td colspan="8" style="text-align:center;color:#8a7b62;padding:20px">Không có key nào</td></tr>`;
+  }
+
+  async function load() {
+    try {
+      const d = await call({ action: "list" });
+      rows = d.rows.reverse();
+      render();
+      msg("#connMsg", `✅ Đã kết nối — ${rows.length} key`, true);
+    } catch (e) {
+      msg("#connMsg", "❌ " + e.message, false);
+    }
+  }
+
+  $("#plans").addEventListener("click", (e) => {
+    const b = e.target.closest(".plan");
+    if (!b) return;
+    document.querySelectorAll(".plan").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    plan = b.dataset.p;
+  });
+
+  $("#btnConnect").onclick = load;
+  $("#btnTest").onclick = () => {
+    window.open($("#url").value.trim() + "?key=TEST&mid=TEST&ts=1", "_blank");
+    msg("#connMsg", "Tab mới: thấy {\"ok\":false,\"error\":\"Key không tồn tại!\"...} = URL ĐÚNG. Thấy trang Đăng nhập Google = phải sửa quyền truy cập thành 'Bất kỳ ai' rồi triển khai lại.", false);
+  };
+  $("#btnReload").onclick = load;
+  $("#q").oninput = render;
+  $("#fStatus").onchange = render;
+
+  $("#btnCreate").onclick = async () => {
+    const btn = $("#btnCreate");
+    btn.disabled = true;
+    msg("#createMsg", "Đang tạo…", true);
+    try {
+      const d = await call({
+        action: "create",
+        plan,
+        count: +$("#count").value || 1,
+        expiry: $("#expiry").value.trim(),
+        mid: $("#mid").value.trim(),
+        note: $("#note").value.trim(),
+      });
+      $("#out").textContent = d.keys.join("\n");
+      msg("#createMsg", `✅ Đã tạo ${d.keys.length} key — Hạn dùng: ${d.expiry}`, true);
+      load();
+    } catch (e) {
+      msg("#createMsg", "❌ " + e.message, false);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  $("#btnCopy").onclick = () => {
+    const t = $("#out").textContent;
+    if (t) navigator.clipboard.writeText(t).then(() => msg("#createMsg", "📋 Đã copy key!", true));
+  };
+
+  $("#tb").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-a]");
+    if (!b) return;
+    const a = b.dataset.a;
+    const key = b.dataset.k;
+    if (a === "copy") {
+      navigator.clipboard.writeText(key);
+      return msg("#connMsg", "📋 Đã copy " + key, true);
+    }
+    const body = { action: a, key };
+    if (a === "extend") {
+      const days = prompt("Gia hạn thêm bao nhiêu ngày? (Nhập 0 = chuyển sang Vĩnh viễn)", "30");
+      if (days === null) return;
+      if (+days === 0) body.action = "perm";
+      else body.days = +days;
+    }
+    if (a === "note") {
+      const r = rows.find((x) => x.key === key);
+      const n = prompt("Ghi chú:", r ? r.note : "");
+      if (n === null) return;
+      body.note = n;
+    }
+    if (a === "delete" && !confirm("Xoá hẳn key " + key + "?")) return;
+    if (a === "reset" && !confirm("Xoá mã máy của " + key + " để khách kích hoạt trên máy mới?")) return;
+    b.disabled = true;
+    try {
+      await call(body);
+      await load();
+    } catch (err) {
+      msg("#connMsg", "❌ " + err.message, false);
+      b.disabled = false;
+    }
+  });
+
+  if ($("#pass").value) load();
+})();
+</script>
+</body>
+</html>
